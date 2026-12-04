@@ -1,0 +1,2 @@
+# Working rules
+Work on feature branches with draft pull requests. No production deployment, merge to protected main, domain transfer, history rewrite, paid service or credential changes without explicit approval. Treat previous design as reference only; implement the newly approved baseline. Do not copy previous repository history, configuration or credential exceptions. No secrets in source or logs. Fail closed on security or missing evidence. Do not create or alter editorial content without owner instruction.

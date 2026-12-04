@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+.vercel
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+node_modules
+coverage
