@@ -141,6 +141,8 @@ jobs:
           grep -Fq CI_NEGATIVE_EXPECTED "$log"
           grep -Eq '1 failed' "$log"
           echo 'CI_NEGATIVE_PASS: deliberately failing Vitest assertion returned exit 1'
+      - name: Theme token qualification
+        run: npm exec --offline -- vitest run tests/unit/theme.test.ts
       - name: Full unit regression
         run: npm test
       - name: Next build
@@ -148,6 +150,8 @@ jobs:
       - name: Install Chromium
         run: npm exec --offline -- playwright install --with-deps chromium
       - name: HTTP smoke and browser regression
+        env:
+          PBG_CI_VISUAL: ${{ github.event_name == 'push' && '1' || '0' }}
         run: npm run test:e2e
       - name: Verify committed candidate remains immutable
         run: |
