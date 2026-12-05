@@ -10,7 +10,7 @@ describe('brand_glyphs', () => {
     const path = 'public/brand/fonts/' + font + '.ttf';
     expect(existsSync(path), path).toBe(true);
     expect(readFileSync('public/brand/fonts/' + font + '-OFL.txt', 'utf8')).toContain('SIL OPEN FONT LICENSE Version 1.1');
-    const result = spawnSync('fc-query', ['--format=%{charset}', path], { encoding: 'utf8' });
+    const result = spawnSync('fc-query', ['--index=0', '--format=%{charset}', path], { encoding: 'utf8' });
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
     const ranges = result.stdout.trim().split(/\s+/).map(item => item.split('-').map(x => parseInt(x, 16)));

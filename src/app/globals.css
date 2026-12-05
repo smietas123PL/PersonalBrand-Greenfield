@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/fonts.css";
 
 :root {
   background: var(--surface);
@@ -7,7 +8,7 @@
 }
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-functional);
 }
 [data-context] {
   background: var(--surface);
