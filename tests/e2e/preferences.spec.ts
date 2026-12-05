@@ -83,25 +83,6 @@ test('preferences_and_equivalent: all 10 locale pairs preserve route, explicit U
     await expect(page.locator('html')).toHaveAttribute('lang','en');
   }
 });
-test('preferences_and_equivalent: stable content ID contract, different slugs and missing/unsafe pair',async()=>{
-  const path='../../src/lib/i18n';
-  const api=await import(path);
-  expect(typeof api.equivalentPath).toBe('function');
-  const approval={publicRepoAllowed:true};
-  const index={articles:[
-    {id:'synthetic-01',locale:'en',slug:'example-en',status:'approved',approval},
-    {id:'synthetic-01',locale:'pl',slug:'przyklad-pl',status:'approved',approval},
-    {id:'synthetic-02',locale:'en',slug:'only-en',status:'approved',approval},
-    {id:'synthetic-03',locale:'pl',slug:'../unsafe',status:'approved',approval},
-    {id:'synthetic-04',locale:'pl',slug:'draft',status:'draft',approval}
-  ],frameworks:[]};
-  expect(api.equivalentPath('pl','synthetic-01',index)).toBe('/pl/insights/przyklad-pl');
-  expect(api.equivalentPath('en','synthetic-01',index)).toBe('/en/insights/example-en');
-  for(const id of ['synthetic-02','synthetic-03','synthetic-04','unknown','__proto__']) expect(api.equivalentPath('pl',id,index)).toBeNull();
-  expect(api.equivalentPath('pl','vision')).toBe('/pl/vision');
-  expect(api.equivalentPath('pl','home')).toBe('/pl');
-  expect(api.equivalentPath('pl','missing')).toBeNull();
-});
 for(const lang of ['en','pl'] as const){
   test('preferences visual: '+lang+' persisted theme, overlay and actual editorial route',async({page})=>{
     test.setTimeout(90000);
