@@ -9,3 +9,9 @@
 **/*.p12
 node_modules
 coverage
+
+.next
+out
+playwright-report
+test-results
+.superpowers

@@ -12,3 +12,12 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Local build and test outputs
+.next/
+out/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+.superpowers/

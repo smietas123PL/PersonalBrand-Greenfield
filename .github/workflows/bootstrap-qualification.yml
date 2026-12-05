@@ -1,0 +1,105 @@
+name: TASK-00-02 Bootstrap qualification
+on:
+  push:
+    branches: [ci/imp-00-bootstrap]
+permissions:
+  contents: read
+concurrency:
+  group: task-00-02-bootstrap
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      npm_config_registry: https://registry.npmjs.org/
+      npm_config_strict_ssl: 'true'
+      npm_config_fetch_retries: '1'
+      npm_config_fetch_timeout: '30000'
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Setup pinned Node
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Validate runtime and deployment guard
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node -p 'process.versions.node')" = "$(cat .nvmrc)"
+          test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
+          test "$(npm config get registry)" = "https://registry.npmjs.org/"
+          test "$(npm config get strict-ssl)" = "true"
+          node -e 'if(require("./vercel.json").git.deploymentEnabled!==false)process.exit(1)'
+          node --version
+          npm --version
+      - name: Verify direct package metadata
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          for(const [name,version] of Object.entries({...p.dependencies,...p.devDependencies})){
+            if(!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Unpinned package: '+name);
+            const m=JSON.parse(execFileSync('npm',['view',name+'@'+version,'version','engines','peerDependencies','license','deprecated','dist.integrity','dist.tarball','--json'],{encoding:'utf8'}));
+            if(m.version!==version||m.deprecated||!m.license||!m['dist.integrity']||new URL(m['dist.tarball']).origin!=='https://registry.npmjs.org') throw Error('Unqualified direct dependency: '+name);
+            console.log(name,version,m.license,JSON.stringify(m.engines??{}),JSON.stringify(m.peerDependencies??{}));
+          }
+          JS
+      - name: Resolve lockfile without lifecycle scripts
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --strict-peer-deps --engine-strict
+          fi
+      - name: Verify lockfile provenance and emit recoverable evidence
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          const raw=fs.readFileSync('package-lock.json','utf8');
+          const l=JSON.parse(raw);
+          if(l.lockfileVersion<3)throw Error('Lockfile version');
+          for(const [n,v] of Object.entries({...p.dependencies,...p.devDependencies}))if(l.packages['node_modules/'+n]?.version!==v)throw Error('Lock mismatch: '+n);
+          const licenses=new Map();
+          for(const [path,i] of Object.entries(l.packages)){
+            if(!path)continue;
+            if(i.link||typeof i.resolved!=='string'||new URL(i.resolved).origin!=='https://registry.npmjs.org'||new URL(i.resolved).username||new URL(i.resolved).password||!/(?:^|\s)sha512-/.test(i.integrity??''))throw Error('Unexpected lock resolution: '+path);
+            const lic=i.license??'UNKNOWN';
+            licenses.set(lic,(licenses.get(lic)??0)+1);
+          }
+          console.log('LOCK_LICENSE_COUNTS',JSON.stringify(Object.fromEntries(licenses)));
+          console.log('PBG_LOCK_SHA256',crypto.createHash('sha256').update(raw).digest('hex'));
+          const encoded=Buffer.from(raw).toString('base64');
+          for(let offset=0;offset<encoded.length;offset+=2048)console.log('PBG_LOCK_CHUNK '+String(offset/2048).padStart(6,'0')+' '+encoded.slice(offset,offset+2048));
+          console.log('PBG_LOCK_END '+Math.ceil(encoded.length/2048));
+          JS
+      - name: Audit dependencies
+        run: npm audit --audit-level=low
+      - name: Install exact resolved dependencies
+        run: npm ci --no-audit --no-fund --strict-peer-deps --engine-strict
+      - name: Native smoke
+        run: npm run test:native
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Content validation
+        run: npm run validate:content
+      - name: Bootstrap Vitest
+        run: npm exec --offline -- vitest run tests/unit/bootstrap.test.ts
+      - name: Full unit regression
+        run: npm test
+      - name: Next build
+        run: npm run build
+      - name: Install Chromium
+        run: npm exec --offline -- playwright install --with-deps chromium
+      - name: HTTP smoke and browser regression
+        run: npm run test:e2e
