@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { DEFAULT_THEME, type Theme } from './types';
 
 const KEY='pbg-theme';
@@ -29,7 +29,7 @@ export function ThemeProvider({children}:{children:ReactNode}){
   return <Context value={value}>{children}</Context>;
 }
 export function useTheme():ThemeValue{
-  const value=useContext(Context);
+  const value=use(Context);
   if(!value)throw new Error('ThemeProvider missing');
   return value;
 }
