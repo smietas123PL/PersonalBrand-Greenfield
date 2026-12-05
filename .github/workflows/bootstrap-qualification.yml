@@ -89,6 +89,19 @@ jobs:
         run: npm run test:native
       - name: Lint
         run: npm run lint
+      - name: Lint rejects invalid source
+        run: |
+          set -euo pipefail
+          set +e
+          fixture=src/app/qualification-fixture.tsx
+          trap 'rm -f "$fixture" /tmp/pbg-lint-negative.json' EXIT
+          test ! -e "$fixture"
+          printf 'export default function Bad(){ debugger; return <img src="/synthetic.png" />; }\n' > "$fixture"
+          ./node_modules/.bin/eslint "$fixture" --format json > /tmp/pbg-lint-negative.json
+          code=$?
+          set -e
+          test "$code" = 1
+          node -e 'const a=require("/tmp/pbg-lint-negative.json");const rules=a.flatMap(f=>f.messages.map(m=>m.ruleId));if(!rules.includes("no-debugger")||!rules.includes("jsx-a11y-x/alt-text")||!rules.includes("@next/next/no-img-element"))throw Error("Lint policy not exercised: "+JSON.stringify(rules));console.log("LINT_NEGATIVE_PASS",JSON.stringify(rules))'
       - name: Typecheck
         run: npm run typecheck
       - name: Content validation
