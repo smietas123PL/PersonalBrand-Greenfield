@@ -1,11 +1,13 @@
-name: TASK-00-02 Bootstrap qualification
+name: CI - Reproducible foundation
 on:
   push:
+    branches: [ci/imp-00-bootstrap]
+  pull_request:
     branches: [ci/imp-00-bootstrap]
 permissions:
   contents: read
 concurrency:
-  group: task-00-02-bootstrap
+  group: ci-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   qualify:
@@ -53,12 +55,12 @@ jobs:
             console.log(name,version,m.license,JSON.stringify(m.engines??{}),JSON.stringify(m.peerDependencies??{}));
           }
           JS
-      - name: Resolve lockfile without lifecycle scripts
+      - name: Require committed lockfile
         run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --strict-peer-deps --engine-strict
-          fi
-      - name: Verify lockfile provenance and emit recoverable evidence
+          git ls-files --error-unmatch package-lock.json
+          test -s package-lock.json
+          git diff --exit-code HEAD -- package-lock.json
+      - name: Verify lockfile provenance and safe evidence
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -95,9 +97,6 @@ jobs:
           console.log('LOCK_POLICY_TESTS_PASS',6,'bundled',bundledCount);
           console.log('LOCK_LICENSE_COUNTS',JSON.stringify(Object.fromEntries(licenses)));
           console.log('PBG_LOCK_SHA256',crypto.createHash('sha256').update(raw).digest('hex'));
-          const encoded=Buffer.from(raw).toString('base64');
-          for(let offset=0;offset<encoded.length;offset+=2048)console.log('PBG_LOCK_CHUNK '+String(offset/2048).padStart(6,'0')+' '+encoded.slice(offset,offset+2048));
-          console.log('PBG_LOCK_END '+Math.ceil(encoded.length/2048));
           JS
       - name: Audit dependencies
         run: npm audit --audit-level=low
@@ -110,10 +109,10 @@ jobs:
       - name: Lint rejects invalid source
         run: |
           set -euo pipefail
-          set +e
           fixture=src/app/qualification-fixture.tsx
-          trap 'rm -f "$fixture" /tmp/pbg-lint-negative.json' EXIT
           test ! -e "$fixture"
+          trap 'rm -f "$fixture" /tmp/pbg-lint-negative.json' EXIT
+          set +e
           printf 'export default function Bad(){ debugger; return <img src="/synthetic.png" />; }\n' > "$fixture"
           ./node_modules/.bin/eslint "$fixture" --format json > /tmp/pbg-lint-negative.json
           code=$?
@@ -126,6 +125,22 @@ jobs:
         run: npm run validate:content
       - name: Bootstrap Vitest
         run: npm exec --offline -- vitest run tests/unit/bootstrap.test.ts
+      - name: Verify failing test exits nonzero (isolated synthetic fixture)
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp tests/unit/ci-negative-XXXXXX.test.ts)
+          log=$(mktemp)
+          trap 'rm -f "$fixture" "$log"' EXIT
+          printf '%s\n' "import { it, expect } from 'vitest';" "it('CI_NEGATIVE_EXPECTED', () => expect(1).toBe(2));" > "$fixture"
+          if NO_COLOR=1 npm test -- "$fixture" > "$log" 2>&1; then
+            echo 'Unexpected success of deliberately failing test'; exit 1
+          else
+            code=$?
+          fi
+          test "$code" -eq 1
+          grep -Fq CI_NEGATIVE_EXPECTED "$log"
+          grep -Eq '1 failed' "$log"
+          echo 'CI_NEGATIVE_PASS: deliberately failing Vitest assertion returned exit 1'
       - name: Full unit regression
         run: npm test
       - name: Next build
@@ -134,3 +149,8 @@ jobs:
         run: npm exec --offline -- playwright install --with-deps chromium
       - name: HTTP smoke and browser regression
         run: npm run test:e2e
+      - name: Verify committed candidate remains immutable
+        run: |
+          git diff --exit-code HEAD --
+          test -z "$(git status --porcelain --untracked-files=normal)"
+          echo 'CI_IMMUTABLE_PASS'
