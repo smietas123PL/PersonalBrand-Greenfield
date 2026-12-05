@@ -49,7 +49,7 @@ jobs:
           for(const [name,version] of Object.entries({...p.dependencies,...p.devDependencies})){
             if(!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Unpinned package: '+name);
             const m=JSON.parse(execFileSync('npm',['view',name+'@'+version,'version','engines','peerDependencies','license','deprecated','dist.integrity','dist.tarball','--json'],{encoding:'utf8'}));
-            if(m.version!==version||m.deprecated||!m.license||!m['dist.integrity']||new URL(m['dist.tarball']).origin!=='https://registry.npmjs.org') throw Error('Unqualified direct dependency: '+name);
+            if(m.version!==version||m.deprecated||!m.license||!m['dist.integrity']||!m['dist.tarball']||new URL(m['dist.tarball']).origin!=='https://registry.npmjs.org') throw Error('Unqualified direct dependency: '+name+' '+JSON.stringify({version:m.version,deprecated:Boolean(m.deprecated),license:m.license??null,integrity:Boolean(m['dist.integrity']),officialTarball:Boolean(m['dist.tarball']&&new URL(m['dist.tarball']).origin==='https://registry.npmjs.org')}));
             console.log(name,version,m.license,JSON.stringify(m.engines??{}),JSON.stringify(m.peerDependencies??{}));
           }
           JS
