@@ -13,7 +13,8 @@ test('locale_parity: root offers equal native links without JavaScript', async (
     await page.getByRole('link',{name:'Polski',exact:true}).click();
     await expect(page).toHaveURL(/\/pl$/);
     await expect(page.locator('html')).toHaveAttribute('lang','pl');
-    await expect(page.getByRole('heading',{level:1})).toHaveText('Marka osobista');
+    await expect(page.getByRole('heading',{level:1})).toHaveText('Beyond Technology');
+    await expect(page.getByRole('region',{name:'Beyond Technology'}).getByText('Marka osobista',{exact:true})).toBeVisible();
   } finally {await context.close();}
 });
 
@@ -24,7 +25,7 @@ test('locale_parity: unknown locales are real HTTP 404',async({request})=>{
   }
 });
 
-for(const entry of [{path:'/en',lang:'en',heading:'Personal Brand',pending:'In preparation'},{path:'/pl',lang:'pl',heading:'Marka osobista',pending:'W przygotowaniu'}]){
+for(const entry of [{path:'/en',lang:'en',heading:'Beyond Technology',identity:'Personal Brand',pending:'In preparation'},{path:'/pl',lang:'pl',heading:'Beyond Technology',identity:'Marka osobista',pending:'W przygotowaniu'}]){
   test('locale_parity: '+entry.lang+' static HTML and explicit language',async({browser})=>{
     const context=await browser.newContext({javaScriptEnabled:false,locale:'de-DE'});
     try {
@@ -34,6 +35,7 @@ for(const entry of [{path:'/en',lang:'en',heading:'Personal Brand',pending:'In p
       expect(response?.headers()['x-robots-tag']).toContain('noindex');
       await expect(page.locator('html')).toHaveAttribute('lang',entry.lang);
       await expect(page.getByRole('heading',{level:1})).toHaveText(entry.heading);
+      await expect(page.getByRole('region',{name:'Beyond Technology'}).getByText(entry.identity,{exact:true})).toBeVisible();
       await expect(page.getByText(entry.pending,{exact:true})).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
     } finally {await context.close();}

@@ -1,0 +1,13 @@
+/* Original decorative vector composition; no new palette or external media. */
+.home-hero { min-height: min(760px,85svh); display:grid; align-items:center; overflow:clip; }
+.home-hero-inner { width:min(100%,1320px); margin-inline:auto; padding:clamp(40px,8vw,112px) clamp(20px,7vw,92px); display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:clamp(24px,5vw,80px); align-items:center; }
+.home-hero-copy { min-width:0; position:relative; z-index:1; }
+.home-hero-eyebrow { text-transform:uppercase; font-size:.75rem; font-weight:650; letter-spacing:.18em; color:var(--accent); margin:0 0 var(--space-6); }
+.home-hero-title { max-width:9.5em; font-size:clamp(2.5rem,6.7vw,6.5rem); line-height:.99; letter-spacing:-.055em; text-wrap:balance; overflow-wrap:anywhere; margin:0; }
+.home-hero-status { color:var(--muted); font-size:clamp(1rem,1.5vw,1.25rem); margin-block:var(--space-6) var(--space-8); }
+.home-hero-actions { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; }
+.home-hero-art { aspect-ratio:1; width:100%; max-width:480px; min-width:0; position:relative; display:grid; place-items:center; color:var(--accent); justify-self:center; }
+.home-hero-orbit { width:100%; height:auto; display:block; grid-area:1/1; }
+.home-hero-mark { grid-area:1/1; width:27%; color:var(--text); }
+.home-hero-mark .brand-monogram { width:100%; height:auto; }
+@media(max-width:760px){.home-hero{min-height:auto}.home-hero-inner{grid-template-columns:minmax(0,1fr);gap:var(--space-6)}.home-hero-art{max-width:270px}.home-hero-title{font-size:clamp(2.5rem,9.5vw,4.5rem)}}

@@ -4,6 +4,7 @@
 @import "../styles/ui.css";
 @import "../styles/shell.css";
 @import "../styles/overlay.css";
+@import "../styles/home.css";
 
 :root {
   background: var(--surface);
