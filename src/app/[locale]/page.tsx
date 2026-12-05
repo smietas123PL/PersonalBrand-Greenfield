@@ -7,7 +7,7 @@ export default async function LocaleHome({params}: {params:Promise<{locale:strin
   const {locale}=await params;
   if(!isLocale(locale)) notFound();
   return (
-    <main className="mx-auto grid min-h-dvh max-w-3xl place-content-center px-6 py-16 text-center">
+    <main id="main-content" tabIndex={-1} className="shell-main shell-home">
       <h1 data-font-role="display" className="text-4xl sm:text-5xl">{t(locale,'home.title')}</h1>
       <p className="mt-5 text-lg">{t(locale,'home.pending')}</p>
       <div className="mt-8"><Button href="/" variant="secondary">{t(locale,'language.back')}</Button></div>

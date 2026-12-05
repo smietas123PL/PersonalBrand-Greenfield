@@ -1,0 +1,28 @@
+.application-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.shell-header, .shell-footer { background: var(--surface); color: var(--text); }
+.shell-header { border-bottom: 1px solid var(--border); }
+.shell-header-inner, .shell-footer-inner, .shell-module-inner {
+  width: min(100%, 1120px); margin-inline: auto; padding-inline: clamp(var(--space-4), 5vw, var(--space-12));
+}
+.shell-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-4); }
+.shell-brand { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; max-width: 100%; }
+.shell-explore { padding-inline: var(--space-4); }
+.shell-skip { position: absolute; z-index: 20; left: var(--space-4); top: var(--space-4); padding: var(--space-3); color: var(--surface); background: var(--accent); transform: translateY(-200%); }
+.shell-skip:focus { transform: none; }
+.shell-main { flex: 1 0 auto; min-width: 0; min-height: 320px; }
+.shell-home { display: grid; align-content: center; justify-items: center; text-align: center; padding: var(--space-12) var(--space-4); }
+.shell-module { display: flex; align-items: center; padding-block: var(--space-16); }
+.shell-module-title { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.08; margin: 0; overflow-wrap: anywhere; }
+.shell-status { color: var(--muted); font-size: 1.125rem; margin-block: var(--space-6) var(--space-8); }
+.shell-footer { border-top: 1px solid var(--border); }
+.shell-footer-inner { padding-block: var(--space-8) var(--space-4); }
+.shell-footer-label { color: var(--muted); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; margin-block: 0 var(--space-3); font-weight: 650; }
+.shell-module-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-1) var(--space-4); padding: 0; margin: 0; list-style: none; }
+.shell-module-list a, .shell-footer-bottom a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); font-size: .875rem; overflow-wrap: anywhere; text-decoration: none; }
+.shell-module-list a:hover, .shell-footer-bottom a:hover { text-decoration: underline; }
+.shell-footer-bottom { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-6); color: var(--muted); font-size: .75rem; }
+@media (max-width: 600px) {
+  .shell-module-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shell-header-inner { align-items: flex-start; }
+  .shell-module { padding-block: var(--space-12); }
+}

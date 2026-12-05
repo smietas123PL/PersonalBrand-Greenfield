@@ -3,5 +3,21 @@
   "home.pending": "In preparation",
   "language.choose": "Choose your language",
   "language.name": "English",
-  "language.back": "Choose language"
+  "language.back": "Choose language",
+  "nav.home": "Home",
+  "nav.modules": "Modules",
+  "nav.explore": "Explore modules",
+  "nav.skip": "Skip to content",
+  "module.about": "About",
+  "module.experience": "Experience",
+  "module.expertise": "Expertise",
+  "module.projects": "Projects",
+  "module.case-studies": "Case Studies",
+  "module.insights": "Insights",
+  "module.frameworks": "Frameworks",
+  "module.vision": "Vision",
+  "module.connect": "Connect",
+  "module.comingSoon": "Coming Soon",
+  "error.notFound": "Page not found",
+  "error.back": "Choose your language"
 }
