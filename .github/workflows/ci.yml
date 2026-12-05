@@ -155,6 +155,8 @@ jobs:
         run: npm run build
       - name: Install Chromium
         run: npm exec --offline -- playwright install --with-deps chromium
+      - name: Theme and language preference qualification
+        run: npm exec --offline -- playwright test tests/e2e/preferences.spec.ts
       - name: Overlay keyboard and touch qualification
         run: npm exec --offline -- playwright test tests/e2e/overlay.spec.ts
       - name: HTTP smoke and browser regression
