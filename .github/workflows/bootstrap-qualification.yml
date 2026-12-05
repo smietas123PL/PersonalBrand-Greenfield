@@ -69,12 +69,30 @@ jobs:
           if(l.lockfileVersion<3)throw Error('Lockfile version');
           for(const [n,v] of Object.entries({...p.dependencies,...p.devDependencies}))if(l.packages['node_modules/'+n]?.version!==v)throw Error('Lock mismatch: '+n);
           const licenses=new Map();
+          const approved=(i)=>{if(!i||i.link||typeof i.resolved!=='string')return false;const u=new URL(i.resolved);return u.origin==='https://registry.npmjs.org'&&!u.username&&!u.password&&!u.search&&!u.hash&&/(?:^|\s)sha512-[A-Za-z0-9+/]+={0,2}(?:\s|$)/.test(i.integrity??'')};
+          const valid=(path,i,packages)=>{
+            if(approved(i))return true;
+            if(i.link||i.inBundle!==true||i.resolved!==undefined||i.integrity!==undefined)return false;
+            const n=path.lastIndexOf('/node_modules/');
+            if(n<0)return false;
+            const parent=packages[path.slice(0,n)];
+            const child=path.slice(n+'/node_modules/'.length);
+            return approved(parent)&&Array.isArray(parent.bundleDependencies)&&parent.bundleDependencies.includes(child);
+          };
+          const parent='node_modules/example';
+          const child=parent+'/node_modules/bundled';
+          const fixture={resolved:'https://registry.npmjs.org/example/-/example-1.0.0.tgz',integrity:'sha512-Zm9v',bundleDependencies:['bundled']};
+          const bundled={version:'1.0.0',inBundle:true};
+          if(!valid(child,bundled,{[parent]:fixture})||valid(child,bundled,{})||valid(child,{...bundled,resolved:'https://evil.invalid/a'},{[parent]:fixture})||valid(child,bundled,{[parent]:{...fixture,bundleDependencies:[]}})||valid(child,bundled,{[parent]:{...fixture,integrity:undefined}})||valid(child,{...bundled,link:true},{[parent]:fixture}))throw Error('Lock integrity policy regression');
+          let bundledCount=0;
           for(const [path,i] of Object.entries(l.packages)){
             if(!path)continue;
-            if(i.link||typeof i.resolved!=='string'||new URL(i.resolved).origin!=='https://registry.npmjs.org'||new URL(i.resolved).username||new URL(i.resolved).password||!/(?:^|\s)sha512-/.test(i.integrity??''))throw Error('Unexpected lock resolution: '+path);
+            if(!valid(path,i,l.packages))throw Error('Unexpected lock resolution: '+path+' '+JSON.stringify({inBundle:i.inBundle===true,hasResolved:typeof i.resolved==='string',hasIntegrity:typeof i.integrity==='string',parent:path.slice(0,path.lastIndexOf('/node_modules/'))}));
+            if(i.inBundle===true)bundledCount++;
             const lic=i.license??'UNKNOWN';
             licenses.set(lic,(licenses.get(lic)??0)+1);
           }
+          console.log('LOCK_POLICY_TESTS_PASS',6,'bundled',bundledCount);
           console.log('LOCK_LICENSE_COUNTS',JSON.stringify(Object.fromEntries(licenses)));
           console.log('PBG_LOCK_SHA256',crypto.createHash('sha256').update(raw).digest('hex'));
           const encoded=Buffer.from(raw).toString('base64');
