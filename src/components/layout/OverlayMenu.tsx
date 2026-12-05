@@ -4,33 +4,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { Wordmark } from '../brand/Wordmark';
-import { DEFAULT_THEME, type Theme } from '../theme/types';
-import { isLocale, localizePath, locales, t, type Locale } from '../../lib/i18n';
-import { isModuleId, moduleIds, routeFor } from '../../lib/routes';
+import { type Theme } from '../theme/types';
+import { useTheme } from '../theme/ThemeProvider';
+import { LocaleSwitch } from './LocaleSwitch';
+import { localizePath, t, type Locale } from '../../lib/i18n';
+import { moduleIds, routeFor } from '../../lib/routes';
 
 const themes: readonly Theme[] = ['adaptive','light','dark'];
 const subscribe = () => () => {};
 const hydratedSnapshot = () => true;
 const serverSnapshot = () => false;
 
-function currentTheme(): Theme {
-  const value = document.documentElement.dataset.theme;
-  return themes.find(theme => theme === value) ?? DEFAULT_THEME;
-}
-
-/** Only established routes have an equivalent at this stage. Content-ID mapping follows in TASK-02-04. */
-function languageHref(locale: Locale, pathname: string): string {
-  const parts = pathname.split('/').filter(Boolean);
-  if (parts.length === 2 && isLocale(parts[0]) && isModuleId(parts[1])) return routeFor(locale,parts[1]);
-  return localizePath(locale,'/');
-}
-
 export function OverlayMenu({locale,open,onClose,pathname}: {
   locale: Locale; open: boolean; onClose: () => void; pathname: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [theme,setTheme] = useState<Theme>(() => typeof document === 'undefined' ? DEFAULT_THEME : currentTheme());
+  const {theme,setTheme}=useTheme();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -58,15 +48,6 @@ export function OverlayMenu({locale,open,onClose,pathname}: {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
-  }
-
-  // Synchronize the temporary preference outside render and event logic.
-  useEffect(() => {
-    if (open) document.documentElement.setAttribute('data-theme', theme);
-  },[open,theme]);
-
-  function applyTheme(value: Theme) {
-    setTheme(value);
   }
 
   return (
@@ -97,16 +78,11 @@ export function OverlayMenu({locale,open,onClose,pathname}: {
           </ol>
         </nav>
         <div className="overlay-preferences">
-          <div className="overlay-preference-group" role="group" aria-label={t(locale,'nav.language')}>
-            <p className="overlay-eyebrow">{t(locale,'nav.language')}</p>
-            <div className="overlay-options">
-              {locales.map(lang=><Link key={lang} lang={lang} hrefLang={lang} prefetch={false} className="overlay-option" href={languageHref(lang,pathname)} onClick={onClose} aria-current={lang===locale?'true':undefined}>{t(lang,'language.name')}</Link>)}
-            </div>
-          </div>
+          <LocaleSwitch locale={locale} pathname={pathname} onNavigate={onClose}/>
           <div className="overlay-preference-group" role="group" aria-label={t(locale,'nav.theme')}>
             <p className="overlay-eyebrow">{t(locale,'nav.theme')}</p>
             <div className="overlay-options">
-              {themes.map(value=><button key={value} type="button" className="overlay-option" aria-pressed={theme===value} onClick={()=>applyTheme(value)}>{t(locale,'theme.'+value)}</button>)}
+              {themes.map(value=><button key={value} type="button" className="overlay-option" aria-pressed={theme===value} onClick={()=>setTheme(value)}>{t(locale,'theme.'+value)}</button>)}
             </div>
           </div>
         </div>
@@ -117,12 +93,8 @@ export function OverlayMenu({locale,open,onClose,pathname}: {
 
 function InteractiveMenu({locale,pathname}: {locale:Locale; pathname:string}) {
   const [open,setOpen]=useState(false);
-  const [themeAtOpen,setThemeAtOpen]=useState<Theme>(DEFAULT_THEME);
-  const [instance,setInstance]=useState(0);
   const close=useCallback(()=>setOpen(false),[]);
   function launch() {
-    setThemeAtOpen(currentTheme());
-    setInstance(n=>n+1);
     setOpen(true);
   }
   return (
@@ -130,7 +102,7 @@ function InteractiveMenu({locale,pathname}: {locale:Locale; pathname:string}) {
       <button id="overlay-menu-trigger" type="button" className="ui-button ui-button--secondary overlay-trigger" aria-haspopup="dialog" aria-controls="cinematic-overlay" aria-expanded={open} onClick={launch}>
         <span>{t(locale,'nav.menu')}</span><span className="overlay-trigger-icon" aria-hidden="true"/>
       </button>
-      <OverlayMenu key={instance+':'+themeAtOpen} locale={locale} open={open} onClose={close} pathname={pathname}/>
+      <OverlayMenu locale={locale} open={open} onClose={close} pathname={pathname}/>
     </>
   );
 }
