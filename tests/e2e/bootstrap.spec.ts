@@ -9,6 +9,6 @@ test('bootstrap_smoke: root is HTTP 200 and not indexable without JavaScript', a
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal Brand');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /nofollow/);
-    await expect(page.locator('[lang="pl"]')).toContainText('W przygotowaniu');
+    await expect(page.getByText('W przygotowaniu', { exact: true })).toHaveAttribute('lang', 'pl');
   } finally { await context.close(); }
 });
