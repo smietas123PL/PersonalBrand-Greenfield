@@ -13,8 +13,8 @@ const index={articles:[
   {id:'synthetic-model',locale:'en',slug:'model-en',status:'published',approval},
   {id:'synthetic-model',locale:'pl',slug:'model-pl',status:'approved',approval}
 ]};
-type Lookup=(locale:string,id:string,index?:typeof index)=>string|null;
-type Switch=(locale:string,pathname:string,index?:typeof index)=>string;
+type Lookup=(locale:string,id:string,fixture?:typeof index)=>string|null;
+type Switch=(locale:string,pathname:string,fixture?:typeof index)=>string;
 const functions=api as unknown as {equivalentPath?:Lookup; languageSwitchPath?:Switch};
 describe('preferences_and_equivalent content contract',()=>{
   it('resolves approved translations by ID, not slug',()=>{
