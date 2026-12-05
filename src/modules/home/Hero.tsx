@@ -20,7 +20,7 @@ export function Hero({locale}:{locale:Locale}) {
             <h1 id="home-hero-title" data-font-role="display" className="home-hero-title">{text.title}</h1>
             <p className="home-hero-status">{text.status}</p>
             <div className="home-hero-actions">
-              <Button href="#module-navigation" variant="primary">{text.explore}<span aria-hidden="true">↓</span></Button>
+              <Button href="#ecosystem-explorer" variant="primary">{text.explore}<span aria-hidden="true">↓</span></Button>
               <Button href={routeFor(locale,'about')} variant="secondary">{text.about}<span aria-hidden="true">↗</span></Button>
             </div>
           </MotionReveal>

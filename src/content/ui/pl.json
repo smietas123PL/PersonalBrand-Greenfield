@@ -26,5 +26,8 @@
   "nav.language": "Język",
   "theme.adaptive": "Adaptacyjny",
   "theme.light": "Jasny",
-  "theme.dark": "Ciemny"
+  "theme.dark": "Ciemny",
+  "home.explorer": "Ekosystem",
+  "home.featured": "Wyróżnione treści",
+  "home.featuredEmpty": "Brak opublikowanych treści."
 }

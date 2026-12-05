@@ -30,7 +30,7 @@ try {
       if(!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).sort().join(',')!==Object.keys(expected).sort().join(',') ||
         Object.entries(expected).some(([key,text])=>value[key]!==text)) throw new Error('Unapproved home copy');
     }
-    const keys = ["error.back","error.notFound","home.pending","home.title","language.back","language.choose","language.name","module.about","module.case-studies","module.comingSoon","module.connect","module.experience","module.expertise","module.frameworks","module.insights","module.projects","module.vision","nav.closeMenu","nav.explore","nav.home","nav.language","nav.menu","nav.modules","nav.skip","nav.theme","theme.adaptive","theme.dark","theme.light"].join(',');
+    const keys = ["error.back","error.notFound","home.explorer","home.featured","home.featuredEmpty","home.pending","home.title","language.back","language.choose","language.name","module.about","module.case-studies","module.comingSoon","module.connect","module.experience","module.expertise","module.frameworks","module.insights","module.projects","module.vision","nav.closeMenu","nav.explore","nav.home","nav.language","nav.menu","nav.modules","nav.skip","nav.theme","theme.adaptive","theme.dark","theme.light"].join(',');
     for (const locale of ['en','pl']) {
       const file = resolve(ui, locale + '.json');
       if (!lstatSync(file).isFile()) throw new Error('Invalid UI file');

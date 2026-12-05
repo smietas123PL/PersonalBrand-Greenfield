@@ -163,6 +163,8 @@ jobs:
         run: npm exec --offline -- playwright test tests/e2e/overlay.spec.ts
       - name: Cinematic hero qualification
         run: npm exec --offline -- playwright test tests/e2e/home.spec.ts
+      - name: Homepage explorer and featured qualification
+        run: npm exec --offline -- playwright test tests/e2e/homepage.spec.ts
       - name: HTTP smoke and browser regression
         env:
           PBG_CI_VISUAL: ${{ github.event_name == 'push' && '1' || '0' }}

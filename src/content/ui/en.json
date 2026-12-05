@@ -26,5 +26,8 @@
   "nav.language": "Language",
   "theme.adaptive": "Adaptive",
   "theme.light": "Light",
-  "theme.dark": "Dark"
+  "theme.dark": "Dark",
+  "home.explorer": "Ecosystem Explorer",
+  "home.featured": "Featured content",
+  "home.featuredEmpty": "No published content yet."
 }

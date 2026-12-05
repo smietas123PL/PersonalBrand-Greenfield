@@ -19,13 +19,13 @@ for(const locale of ['en','pl'] as const){
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       const explorer=hero.getByRole('link',{name:pl?'Poznaj moduły':'Explore modules',exact:true});
       const about=hero.getByRole('link',{name:pl?'O mnie':'About',exact:true});
-      await expect(explorer).toHaveAttribute('href','#module-navigation');
+      await expect(explorer).toHaveAttribute('href','#ecosystem-explorer');
       await expect(about).toHaveAttribute('href','/'+locale+'/about');
       await explorer.focus();
       await expect(explorer).toHaveCSS('outline-style','solid');
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/#module-navigation$/);
-      await expect(page.getByRole('navigation',{name:pl?'Moduły':'Modules',exact:true})).toBeInViewport();
+      await expect(page).toHaveURL(/#ecosystem-explorer$/);
+      await expect(page.getByRole('main').getByRole('navigation',{name:pl?'Ekosystem':'Ecosystem Explorer',exact:true})).toBeInViewport();
       await about.click();
       await expect(page).toHaveURL(new RegExp('/'+locale+'/about$'));
       await expect(page.getByRole('heading',{level:1})).toHaveText(pl?'O mnie':'About');
