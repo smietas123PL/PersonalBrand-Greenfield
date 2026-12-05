@@ -60,8 +60,12 @@ export function OverlayMenu({locale,open,onClose,pathname}: {
     }
   }
 
+  // Synchronize the temporary preference outside render and event logic.
+  useEffect(() => {
+    if (open) document.documentElement.setAttribute('data-theme', theme);
+  },[open,theme]);
+
   function applyTheme(value: Theme) {
-    document.documentElement.dataset.theme = value;
     setTheme(value);
   }
 
