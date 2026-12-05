@@ -19,5 +19,12 @@
   "module.connect": "Kontakt",
   "module.comingSoon": "W budowie",
   "error.notFound": "Nie znaleziono strony",
-  "error.back": "Wybierz język"
+  "error.back": "Wybierz język",
+  "nav.menu": "Menu",
+  "nav.closeMenu": "Zamknij menu",
+  "nav.theme": "Wygląd",
+  "nav.language": "Język",
+  "theme.adaptive": "Adaptacyjny",
+  "theme.light": "Jasny",
+  "theme.dark": "Ciemny"
 }

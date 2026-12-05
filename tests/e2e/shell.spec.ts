@@ -57,7 +57,10 @@ test('all_nine_routes: unknown modules and nested unknown paths return HTTP 404'
     expect(response.headers()['x-robots-tag']).toContain('noindex');
   }
 });
-test('all_nine_routes: keyboard skip and module navigation',async({page})=>{
+test('all_nine_routes: keyboard skip and native module navigation without JS',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false});
+  try {
+  const page=await context.newPage();
   await page.goto('/en');
   await page.keyboard.press('Tab');
   const skip=page.getByRole('link',{name:'Skip to content'});
@@ -68,6 +71,7 @@ test('all_nine_routes: keyboard skip and module navigation',async({page})=>{
   await expect(page).toHaveURL(/#module-navigation$/);
   await page.getByRole('navigation',{name:'Modules',exact:true}).getByRole('link',{name:'About',exact:true}).click();
   await expect(page.getByRole('heading',{level:1})).toHaveText('About');
+  }finally{await context.close();}
 });
 for(const path of ['/en','/pl','/en/insights','/pl/projects']){
   test('shell visual: '+path+' responsive and real shell',async({page})=>{

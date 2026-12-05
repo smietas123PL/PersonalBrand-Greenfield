@@ -1,0 +1,39 @@
+/* Existing palette, typography, spacing and motion tokens remain the source of truth. */
+html.overlay-scroll-lock { overflow: hidden; overscroll-behavior: none; }
+.overlay-trigger { gap: var(--space-3); padding-inline: var(--space-4); }
+.overlay-trigger-icon { width: 18px; height: 10px; border-block: 1.5px solid currentColor; display: inline-block; }
+.cinematic-overlay { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--text); }
+.cinematic-overlay::backdrop { background: var(--surface); }
+.cinematic-overlay[open] { animation: overlay-entry var(--motion-base) var(--ease-standard) both; }
+@keyframes overlay-entry { from { opacity: .96; } to { opacity: 1; } }
+.overlay-inner { max-width: 1280px; min-height: 100%; width: 100%; margin-inline: auto; padding: clamp(var(--space-4), 5vw, var(--space-16)); display: flex; flex-direction: column; gap: clamp(var(--space-4), 3vw, var(--space-8)); }
+.overlay-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--border); padding-bottom: var(--space-4); }
+.overlay-close { min-width: 44px; min-height: 44px; padding: var(--space-2); font-size: 1.75rem; line-height: 1; }
+.overlay-eyebrow { font-size: .6875rem; letter-spacing: .14em; color: var(--muted); font-weight: 650; text-transform: uppercase; margin: 0 0 var(--space-2); }
+.overlay-intro h2 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.08; margin: 0; }
+.overlay-navigation { flex: 1; min-width: 0; display: flex; align-items: center; }
+.overlay-module-grid { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-3) var(--space-8); list-style: none; margin: 0; padding: 0; }
+.overlay-module-grid li { min-width: 0; }
+.overlay-module-link { display: flex; gap: var(--space-3); align-items: center; min-height: 68px; padding-block: var(--space-3); border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); font-size: clamp(1.25rem,2.4vw,2.125rem); line-height: 1.2; overflow-wrap: anywhere; transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.overlay-index { color: var(--muted); font-family: var(--font-functional); font-size: .6875rem; font-variant-numeric: tabular-nums; flex: none; }
+.overlay-arrow { margin-inline-start: auto; color: var(--accent); font-size: 1rem; flex: none; }
+.overlay-module-link[aria-current="page"] { color: var(--accent); border-color: var(--accent); }
+.overlay-preferences { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-4); border-top: 1px solid var(--border); padding-top: var(--space-4); margin-top: auto; }
+.overlay-preference-group { min-width: 0; max-width: 100%; }
+.overlay-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.overlay-option { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-ui); background: var(--surface); color: var(--accent); text-decoration: none; font-size: .8125rem; font-weight: 650; cursor: pointer; }
+.overlay-option[aria-pressed="true"], .overlay-option[aria-current="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .overlay-module-link:hover { color: var(--accent); border-color: var(--accent); }
+  .overlay-option:hover { text-decoration: underline; }
+}
+@media (max-width: 850px) { .overlay-module-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) {
+  .overlay-module-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .overlay-module-link { min-height: 46px; padding-block: var(--space-2); }
+  .overlay-inner { gap: var(--space-4); }
+  .overlay-top { padding-bottom: var(--space-3); }
+  .overlay-intro h2 { font-size: 2rem; }
+  .overlay-preferences { gap: var(--space-3); padding-top: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) { .cinematic-overlay[open], .overlay-module-link, .overlay-option { animation: none; transition: none; } }

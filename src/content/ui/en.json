@@ -19,5 +19,12 @@
   "module.connect": "Connect",
   "module.comingSoon": "Coming Soon",
   "error.notFound": "Page not found",
-  "error.back": "Choose your language"
+  "error.back": "Choose your language",
+  "nav.menu": "Menu",
+  "nav.closeMenu": "Close menu",
+  "nav.theme": "Appearance",
+  "nav.language": "Language",
+  "theme.adaptive": "Adaptive",
+  "theme.light": "Light",
+  "theme.dark": "Dark"
 }

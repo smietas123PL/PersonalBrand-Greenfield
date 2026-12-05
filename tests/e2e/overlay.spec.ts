@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 const ids=['about','experience','expertise','projects','case-studies','insights','frameworks','vision','connect'];
 test('overlay_keyboard: focus trap, inert background, Escape and focus restoration',async({page})=>{
   await page.goto('/en');
-  const opener=page.getByRole('button',{name:'Menu',exact:true});
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
+  // The modal makes the trigger inert; use its stable ID to inspect aria-expanded.
+  const opener=page.locator('#overlay-menu-trigger');
   await opener.focus();
   await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Menu',exact:true});
@@ -105,6 +107,7 @@ for(const locale of ['en','pl'] as const){
       for(const vp of [{width:390,height:844},{width:1440,height:900}]){
         await page.setViewportSize(vp);
         await page.evaluate(async()=>{await document.fonts.ready;});
+        await expect(dialog).toHaveCSS('background-color',theme==='light'?'rgb(246, 244, 239)':'rgb(16, 28, 44)');
         const bounds=await dialog.boundingBox();
         expect(bounds?.width).toBe(vp.width);
         expect(bounds?.height).toBe(vp.height);
@@ -122,3 +125,22 @@ for(const locale of ['en','pl'] as const){
     }
   });
 }
+
+test('overlay motion is bounded and does not hide navigation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/en');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Menu',exact:true});
+  await expect(dialog).toBeVisible();
+  const motion=await dialog.evaluate(el=>{
+    const css=getComputedStyle(el);
+    return {name:css.animationName,duration:parseFloat(css.animationDuration),opacity:Number(css.opacity)};
+  });
+  expect(motion.name).not.toBe('none');
+  expect(motion.duration).toBeGreaterThan(0);
+  expect(motion.duration).toBeLessThanOrEqual(.5);
+  expect(motion.opacity).toBeGreaterThanOrEqual(.9);
+  await expect(dialog.getByRole('navigation',{name:'Modules',exact:true}).getByRole('link')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
