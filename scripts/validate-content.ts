@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 
 const explicitPath = process.argv[2];
@@ -11,8 +11,25 @@ try {
   if (!Array.isArray(index.articles) || index.articles.length !== 0 || !Array.isArray(index.frameworks) || index.frameworks.length !== 0) {
     throw new Error('Bootstrap permits only empty public content arrays');
   }
-  if (!explicitPath && readdirSync(dirname(indexPath)).some((name) => name !== 'index.json')) {
-    throw new Error('Unexpected file in public content directory');
+  if (!explicitPath) {
+    const dir = dirname(indexPath);
+    const ui = resolve(dir, 'ui');
+    if (readdirSync(dir).sort().join(',') !== 'index.json,ui' ||
+        !lstatSync(indexPath).isFile() || !lstatSync(ui).isDirectory() ||
+        readdirSync(ui).sort().join(',') !== 'en.json,pl.json') {
+      throw new Error('Unexpected public content file');
+    }
+    const keys = ['home.pending','home.title','language.back','language.choose','language.name'].sort().join(',');
+    for (const locale of ['en','pl']) {
+      const file = resolve(ui, locale + '.json');
+      if (!lstatSync(file).isFile()) throw new Error('Invalid UI file');
+      const dictionary: unknown = JSON.parse(readFileSync(file, 'utf8'));
+      if (typeof dictionary !== 'object' || dictionary === null || Array.isArray(dictionary) ||
+          Object.keys(dictionary).sort().join(',') !== keys ||
+          Object.values(dictionary).some(value => typeof value !== 'string' || !value.trim() || value.length > 100)) {
+        throw new Error('Invalid UI dictionary');
+      }
+    }
   }
   console.log('CONTENT_INDEX_VALID: empty bootstrap public index');
 } catch {
